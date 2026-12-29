@@ -690,6 +690,8 @@ fn union
         parent.(root_y) <- root_x;
         upd_preserves_is_forest sp2 (SZ.v n) (SZ.v root_y) root_x;
         to_uf_upd_parent sp2 srank (SZ.v n) (SZ.v root_y) root_x;
+        assert (pure (to_uf (Seq.upd sp2 (SZ.v root_y) root_x) srank (SZ.v n) ==
+                      Spec.pure_union (to_uf sp2 srank (SZ.v n)) (SZ.v x) (SZ.v y)));
         Spec.pure_union_preserves_inv (to_uf sp2 srank (SZ.v n)) (SZ.v x) (SZ.v y);
         Spec.pure_union_same_set (to_uf sp2 srank (SZ.v n)) (SZ.v x) (SZ.v y);
         Spec.pure_union_stability (to_uf sp2 srank (SZ.v n)) (SZ.v x) (SZ.v y);
