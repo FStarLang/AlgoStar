@@ -30,6 +30,11 @@ module R = Pulse.Lib.Reference
 module GR = Pulse.Lib.GhostReference
 module SZ = FStar.SizeT
 
+let mod_exp_done (vr vb: int) (ve: SZ.t) (m: pos)
+  : Lemma (requires not (SZ.gt ve 0sz) /\ 0 <= vr /\ vr < m)
+          (ensures (vr * pow vb (SZ.v ve)) % m == vr)
+  = small_mod vr m
+
 #push-options "--z3rlimit 10"
 //SNIPPET_START: mod_exp_impl_sig
 fn mod_exp_impl (b_init e_init: SZ.t) (m_init: SZ.t{SZ.v m_init > 0 /\ SZ.fits (SZ.v m_init * SZ.v m_init)})
@@ -102,6 +107,8 @@ fn mod_exp_impl (b_init e_init: SZ.t) (m_init: SZ.t{SZ.v m_init > 0 /\ SZ.fits (
 
   let r = !result;
   // After loop: ve == 0, so pow vb 0 == 1 and (vr * 1) % m == vr
+  with vb ve. assert (R.pts_to base vb ** R.pts_to exp ve);
+  mod_exp_done (SZ.v r) (SZ.v vb) ve (SZ.v m_init);
   assert (pure (mod_exp_spec (SZ.v b_init) (SZ.v e_init) (SZ.v m_init) == SZ.v r));
   r
 }

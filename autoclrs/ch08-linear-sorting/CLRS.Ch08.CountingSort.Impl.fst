@@ -33,6 +33,10 @@ module Stab = CLRS.Ch08.RadixSort.Stability
 
 // sorted, permutation, in_range are defined in Spec.fst (module S)
 
+let sz_nonzero_ge_1 (x: SZ.t)
+  : Lemma (requires SZ.v x <> 0) (ensures SZ.v x >= 1)
+  = ()
+
 // ========== Main Algorithm ==========
 
 #push-options "--z3rlimit 15 --fuel 1 --ifuel 1"
@@ -261,6 +265,7 @@ ensures exists* sb'.
     } else {
       // j_back--
       assert (pure (SZ.v vj_back <> 0));
+      sz_nonzero_ge_1 vj_back;
       assert (pure (SZ.v vj_back >= 1));
       j_back := vj_back -^ 1sz;
     };
