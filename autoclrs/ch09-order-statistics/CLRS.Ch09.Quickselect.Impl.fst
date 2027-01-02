@@ -198,6 +198,15 @@ let perm_upper_bound_forall (s_pre s1: Seq.seq int) (lo hi: nat)
     Classical.forall_intro_2 aux
 #pop-options
 
+let partition_lower_bound_forall (s: Seq.seq int) (lo p hi: nat)
+  : Lemma
+    (requires partition_ordered s lo p hi /\
+              (forall (i j: nat). i < lo /\ lo <= j /\ j < hi ==>
+                Seq.index s i <= Seq.index s j))
+    (ensures forall (i j: nat). i < p + 1 /\ p + 1 <= j /\ j < hi ==>
+              Seq.index s i <= Seq.index s j)
+  = ()
+
 let quickselect_correctness (s0 s_final: Seq.seq int) (k: nat)
   : Lemma
     (requires k < Seq.length s0 /\
@@ -297,6 +306,7 @@ fn quickselect
     } else {
       if (p <^ k) {
         QC.qs_cost_monotone (SZ.v vhi - SZ.v p - 1) (SZ.v vhi - SZ.v vlo - 1);
+        partition_lower_bound_forall s_after (SZ.v vlo) (SZ.v p) (SZ.v vhi);
         lo_ref := p +^ 1sz;
         go := (vhi >^ p +^ 1sz +^ 1sz);
       } else {

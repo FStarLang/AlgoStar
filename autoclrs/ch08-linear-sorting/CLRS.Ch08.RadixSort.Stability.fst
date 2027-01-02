@@ -169,6 +169,7 @@ let sorted_up_to_digit_singleton (x: nat) (d: nat) (base: nat)
 
 /// sorted_on_digit implies digit ordering for all pairs (not just adjacent).
 /// Proof by induction: adjacent pairs are ordered, then transitivity for non-adjacent.
+#push-options "--fuel 1 --ifuel 0"
 let rec sorted_on_digit_at (s: seq nat) (d: nat) (base: nat) (i j: nat)
   : Lemma (requires sorted_on_digit s d base /\ i < j /\ j < length s)
           (ensures digit (index s i) d base <= digit (index s j) d base)
@@ -188,9 +189,10 @@ let rec sorted_on_digit_at (s: seq nat) (d: nat) (base: nat) (i j: nat)
       // index (tail s) (i-1) = index s i, index (tail s) (j-1) = index s j
       assert (sorted_on_digit (tail s) d base);
       sorted_on_digit_at (tail s) d base (i - 1) (j - 1);
-      assert (index (tail s) (i - 1) == index s i);
-      assert (index (tail s) (j - 1) == index s j)
+      lemma_index_slice s 1 (length s) (i - 1);
+      lemma_index_slice s 1 (length s) (j - 1)
     )
+#pop-options
 
 /// Base case helper: sorted_on_digit at digit 0 implies sorted_up_to_digit at digit 0
 let sorted_on_to_up_to_base_case (s: seq nat) (base: nat)
