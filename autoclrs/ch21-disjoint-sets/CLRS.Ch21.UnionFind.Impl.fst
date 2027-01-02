@@ -596,7 +596,7 @@ fn find_set
 
 // ========== UNION: by rank, returns unit ==========
 
-#push-options "--z3rlimit 5 --fuel 2 --ifuel 1"
+#push-options "--z3rlimit 5 --fuel 0 --ifuel 1"
 fn union
   (parent: array SZ.t)
   (rank: array SZ.t)
@@ -679,6 +679,8 @@ fn union
       parent.(root_x) <- root_y;
       upd_preserves_is_forest sp2 (SZ.v n) (SZ.v root_x) root_y;
       to_uf_upd_parent sp2 srank (SZ.v n) (SZ.v root_x) root_y;
+      assert (pure (to_uf (Seq.upd sp2 (SZ.v root_x) root_y) srank (SZ.v n) ==
+                    Spec.pure_union (to_uf sp2 srank (SZ.v n)) (SZ.v x) (SZ.v y)));
       Spec.pure_union_preserves_inv (to_uf sp2 srank (SZ.v n)) (SZ.v x) (SZ.v y);
       Spec.pure_union_same_set (to_uf sp2 srank (SZ.v n)) (SZ.v x) (SZ.v y);
       Spec.pure_union_stability (to_uf sp2 srank (SZ.v n)) (SZ.v x) (SZ.v y);

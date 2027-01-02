@@ -36,6 +36,11 @@ let sorted_edges_indices (es: list edge) : prop =
   forall (i j: nat). i < j /\ j < length es ==> 
     (index es i).w <= (index es j).w
 
+let sorted_edges_indices_elim (es: list edge) (i j: nat)
+  : Lemma (requires sorted_edges_indices es /\ i < j /\ j < length es)
+          (ensures (index es i).w <= (index es j).w)
+  = ()
+
 #restart-solver
 #push-options "--fuel 2 --ifuel 1 --z3rlimit 5"
 let rec sorted_edges_indices_helper (es: list edge)
@@ -52,10 +57,10 @@ let rec sorted_edges_indices_helper (es: list edge)
           if i = 0 then (
             // e1.w <= e2.w from sorted_edges, and e2.w <= (index (e2::rest) (j-1)).w from IH
             if j = 1 then ()
-            else assert ((index (e2 :: rest) 0).w <= (index (e2 :: rest) (j - 1)).w)
+            else sorted_edges_indices_elim (e2 :: rest) 0 (j - 1)
           ) else
             // Both in tail: follows directly from IH
-            assert ((index (e2 :: rest) (i - 1)).w <= (index (e2 :: rest) (j - 1)).w)
+            sorted_edges_indices_elim (e2 :: rest) (i - 1) (j - 1)
         )
 #pop-options
 

@@ -324,6 +324,11 @@ let pred_le_and_neq_implies_le (pos p: nat)
 
 (* ========== Phase 4 position bounds ========== *)
 
+// Proved separately: in the context of the lemmas below Z3 times out on it.
+let seq_split_at (s: Seq.seq nat) (i: nat{i <= Seq.length s})
+  : Lemma (Seq.equal s (Seq.append (Seq.slice s 0 i) (Seq.slice s i (Seq.length s))))
+  = ()
+
 #push-options "--z3rlimit 20 --z3refresh"
 let phase4_pos_bounds (sc: Seq.seq int) (sa: Seq.seq nat) (d base n remaining: nat) (key: nat)
   : Lemma (requires
@@ -337,7 +342,7 @@ let phase4_pos_bounds (sc: Seq.seq int) (sa: Seq.seq nat) (d base n remaining: n
     // key is the digit of sa[remaining-1] which is NOT in suffix
     // So digit_count(sa, key) = digit_count(prefix, key) + digit_count(suffix, key) >= 1 + digit_count(suffix, key)
     let prefix = Seq.slice sa 0 remaining in
-    assert (Seq.equal sa (Seq.append prefix suffix));
+    seq_split_at sa remaining;
     digit_count_append prefix suffix key d base;
     // digit_count(prefix, key) >= 1 since prefix contains sa[remaining-1] with digit key
     let pre1 = Seq.slice sa 0 (remaining - 1) in
@@ -375,11 +380,6 @@ let phase4_c_step (sc sc': Seq.seq int) (sa: Seq.seq nat) (d base n remaining: n
 #pop-options
 
 (* ========== Phase 4 step: B filling ========== *)
-
-// Proved separately: in the context of the write_pos lemmas below Z3 times out on it.
-let seq_split_at (s: Seq.seq nat) (i: nat{i <= Seq.length s})
-  : Lemma (Seq.equal s (Seq.append (Seq.slice s 0 i) (Seq.slice s i (Seq.length s))))
-  = ()
 
 /// Write position is outside smaller blocks
 #push-options "--z3rlimit 15"
@@ -526,7 +526,7 @@ let phase4_c_inv_at (sc: Seq.seq int) (sa: Seq.seq nat) (d base n remaining: nat
   = reveal_opaque (`%phase4_c_inv) (phase4_c_inv sc sa d base n remaining)
 
 /// pos is not in block v when v <> key
-#push-options "--z3rlimit 40"
+#push-options "--z3rlimit 40 --fuel 0 --ifuel 0"
 let pos_not_in_other_block (sc: Seq.seq int) (sa: Seq.seq nat) (d base n remaining: nat) (key v: nat)
   : Lemma (requires
       phase4_c_inv sc sa d base n remaining /\
@@ -1496,7 +1496,7 @@ let phase4_final_sorted_on_digit (sc: Seq.seq int) (sa sb: Seq.seq nat) (d base 
 #pop-options
 
 /// B.permutation from content invariant
-#push-options "--z3rlimit 10 --z3refresh"
+#push-options "--z3rlimit 10 --z3refresh --fuel 1 --ifuel 0"
 let phase4_final_perm (sc: Seq.seq int) (sa sb: Seq.seq nat) (d base n: nat)
   : Lemma (requires
       phase4_c_inv sc sa d base n 0 /\
